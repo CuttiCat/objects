@@ -1,0 +1,54 @@
+/**
+ * Преобразует ключи объекта через callback.
+ *
+ * @param object — исходный объект
+ * @param callback — функция преобразования ключа
+ * @returns новый объект с преобразованными ключами
+ *
+ * @example
+ * ```ts
+ * mapKeys({ foo: 1, bar: 2 }, k => k.toUpperCase())
+ * // { FOO: 1, BAR: 2 }
+ * ```
+ */
+export function mapKeys(object: object, callback: (key: string) => string): object {
+  return mapEntries(object, (key, value) => [callback(key), value])
+}
+
+/**
+ * Преобразует значения объекта через callback.
+ *
+ * @param object — исходный объект
+ * @param callback — функция преобразования значения
+ * @returns новый объект с преобразованными значениями
+ *
+ * @example
+ * ```ts
+ * mapValues({ a: 1, b: 2 }, v => (v as number) * 2)
+ * // { a: 2, b: 4 }
+ * ```
+ */
+export function mapValues(object: object, callback: (value: unknown) => unknown): object {
+  return mapEntries(object, (key, value) => [key, callback(value)])
+}
+
+/**
+ * Преобразует пары ключ-значение объекта через callback.
+ * Базовая функция для mapKeys и mapValues.
+ *
+ * @param object — исходный объект
+ * @param callback — функция, возвращающая [новыйКлюч, новоеЗначение]
+ * @returns новый объект
+ *
+ * @example
+ * ```ts
+ * mapEntries({ a: 1, b: 2 }, (k, v) => [k.toUpperCase(), (v as number) + 1])
+ * // { A: 2, B: 3 }
+ * ```
+ */
+export function mapEntries(
+  object: object,
+  callback: (key: string, value: unknown) => [string, unknown]
+): object {
+  return Object.fromEntries(Object.entries(object).map(([key, value]) => callback(key, value)))
+}
