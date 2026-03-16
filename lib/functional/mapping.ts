@@ -1,3 +1,5 @@
+import type { OwnKey, KeyToOwn, Key } from "@moontalk/types"
+
 /**
  * Преобразует ключи объекта через callback.
  *
@@ -11,8 +13,8 @@
  * // { FOO: 1, BAR: 2 }
  * ```
  */
-export function mapKeys(object: object, callback: (key: string) => string): object {
-  return mapEntries(object, (key, value) => [callback(key), value])
+export function mapKeys<T extends object>(object: T, callback: (key: keyof T) => OwnKey): object {
+  return mapEntries(object, (key, value) => [callback(key as keyof T), value])
 }
 
 /**
@@ -28,8 +30,11 @@ export function mapKeys(object: object, callback: (key: string) => string): obje
  * // { a: 2, b: 4 }
  * ```
  */
-export function mapValues(object: object, callback: (value: unknown) => unknown): object {
-  return mapEntries(object, (key, value) => [key, callback(value)])
+export function mapValues<T extends object>(
+  object: T,
+  callback: (value: T[keyof T]) => unknown
+): object {
+  return mapEntries(object, (key, value) => [key, callback(value as T[keyof T])])
 }
 
 /**
@@ -46,9 +51,11 @@ export function mapValues(object: object, callback: (value: unknown) => unknown)
  * // { A: 2, B: 3 }
  * ```
  */
-export function mapEntries(
-  object: object,
-  callback: (key: string, value: unknown) => [string, unknown]
+export function mapEntries<T extends object>(
+  object: T,
+  callback: (key: KeyToOwn<keyof T>, value: T[keyof T]) => [Key, unknown]
 ): object {
-  return Object.fromEntries(Object.entries(object).map(([key, value]) => callback(key, value)))
+  return Object.fromEntries(
+    Reflect.ownKeys(object).map(key => callback(key as KeyToOwn<keyof T>, object[key as keyof T]))
+  )
 }

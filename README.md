@@ -13,7 +13,7 @@
 
 ## Обзор
 
-Библиотека предоставляет проверки (isPlainObject, isEmpty) и преобразования объектов (mapKeys, mapValues, mapEntries). Использует типы из `@moontalk/types`.
+Библиотека предоставляет проверки (isPlainObject, isEmpty), преобразования объектов (mapKeys, mapValues, mapEntries) и слияние (deepMerge). Использует типы из `@moontalk/types`.
 
 ## Установка
 
@@ -30,6 +30,7 @@ import {
   mapKeys,
   mapValues,
   mapEntries,
+  deepMerge,
   pick,
   omit,
   pickBy,
@@ -44,6 +45,7 @@ isEmpty("")                // true
 // Преобразования
 mapKeys({ foo: 1 }, k => k.toUpperCase())  // { FOO: 1 }
 mapValues({ a: 1, b: 2 }, v => (v as number) * 2)  // { a: 2, b: 4 }
+deepMerge({ a: 1, b: { x: 1 } }, { b: { y: 2 } })  // { a: 1, b: { x: 1, y: 2 } }
 
 // Выбор и фильтрация
 pick({ a: 1, b: 2, c: 3 }, ["a", "c"])  // { a: 1, c: 3 }
@@ -64,6 +66,7 @@ compact({ a: 1, b: null, c: undefined })  // { a: 1 }
 - `mapKeys(object, callback)` — преобразует ключи
 - `mapValues(object, callback)` — преобразует значения
 - `mapEntries(object, callback)` — преобразует пары ключ-значение
+- `deepMerge(...objects)` — рекурсивно объединяет объекты (массивы заменяются целиком, null/undefined пропускаются)
 - `pick(object, keys)` — выбирает указанные ключи
 - `omit(object, keys)` — исключает указанные ключи
 - `pickBy(object, predicate)` — выбирает пары по предикату

@@ -4,7 +4,7 @@
     "registry": "https://registry.gitflic.ru/company/moontalk/package/-/npm/",
     "access": "restricted"
   },
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "MoonTalk library with miscellaneous utilities for working with objects",
   "type": "module",
   "packageManager": "pnpm@10.17.0",
@@ -24,7 +24,7 @@
     "test:coverage": "tsx --test --experimental-test-coverage"
   },
   "dependencies": {
-    "@moontalk/types": "^1.0.0"
+    "@moontalk/types": "^1.5.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.13",
