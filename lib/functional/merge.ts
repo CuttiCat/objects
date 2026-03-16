@@ -17,9 +17,7 @@ import type { DeepReadonly } from "@moontalk/types"
  * // { items: [3, 4] }
  * ```
  */
-export function deepMerge<T extends object>(
-  ...objects: DeepReadonly<T | null | undefined>[]
-): T
+export function deepMerge<T extends object>(...objects: DeepReadonly<T | null | undefined>[]): T
 
 export function deepMerge<T1 extends object, T2 extends object>(
   object1: DeepReadonly<T1>,
@@ -44,9 +42,7 @@ export function deepMerge<
   object4: DeepReadonly<T4>
 ): DeepReadonly<T1 & T2 & T3 & T4>
 
-export function deepMerge<T extends object>(
-  ...objects: DeepReadonly<T | null | undefined>[]
-): T {
+export function deepMerge<T extends object>(...objects: DeepReadonly<T | null | undefined>[]): T {
   const result: T = {} as T
 
   for (const object of objects) {
