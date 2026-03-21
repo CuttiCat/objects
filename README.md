@@ -36,6 +36,7 @@ import {
   pickBy,
   omitBy,
   compact,
+  deepCompact,
 } from "@moontalk/objects"
 
 // Проверки
@@ -51,6 +52,7 @@ deepMerge([{ a: 1, b: { x: 1 } }, { b: { y: 2 } }])  // { a: 1, b: { x: 1, y: 2 
 pick({ a: 1, b: 2, c: 3 }, ["a", "c"])  // { a: 1, c: 3 }
 omit({ a: 1, b: 2, c: 3 }, ["b"])       // { a: 1, c: 3 }
 compact({ a: 1, b: null, c: undefined })  // { a: 1 }
+deepCompact({ a: { b: undefined, c: 1 } })  // { a: { c: 1 } }
 ```
 
 ## API
@@ -75,7 +77,8 @@ compact({ a: 1, b: null, c: undefined })  // { a: 1 }
 - `omit(object, keys)` — исключает указанные ключи
 - `pickBy(object, predicate)` — выбирает пары по предикату
 - `omitBy(object, predicate)` — исключает пары по предикату
-- `compact(object)` — удаляет null и undefined
+- `compact(object)` — удаляет null и undefined только на верхнем уровне объекта
+- `deepCompact(object)` — рекурсивно удаляет null и undefined в plain-объектах; в массивах отбрасывает null/undefined элементы
 
 ## Документация
 

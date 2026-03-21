@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { pick, omit, pickBy, omitBy, compact } from "@/functional/selection.js"
+import { pick, omit, pickBy, omitBy, compact, deepCompact } from "@/functional/selection.js"
 
 test("pick: should select specified keys", () => {
   const result = pick({ a: 1, b: 2, c: 3 }, ["a", "c"])
@@ -62,4 +62,37 @@ test("compact: should remove null and undefined", () => {
 test("compact: should preserve other falsy values", () => {
   const result = compact({ a: 0, b: "", c: false, d: null })
   assert.deepStrictEqual(result, { a: 0, b: "", c: false })
+})
+
+test("deepCompact: should remove nested null and undefined", () => {
+  const result = deepCompact({
+    a: 1,
+    b: { c: undefined, d: null, e: 2 },
+    f: { g: { h: undefined, i: 3 } },
+  } as object)
+  assert.deepStrictEqual(result, { a: 1, b: { e: 2 }, f: { g: { i: 3 } } })
+})
+
+test("deepCompact: matches compact on flat object", () => {
+  const input = { a: 1, b: null, c: undefined, d: 2 }
+  assert.deepStrictEqual(deepCompact(input), compact(input))
+})
+
+test("deepCompact: should filter null and undefined from arrays", () => {
+  assert.deepStrictEqual(deepCompact({ x: [1, null, 2, undefined, 3] } as object), {
+    x: [1, 2, 3],
+  })
+})
+
+test("deepCompact: should recurse into array elements", () => {
+  assert.deepStrictEqual(deepCompact({ items: [{ a: 1, b: undefined }, { c: 2 }] } as object), {
+    items: [{ a: 1 }, { c: 2 }],
+  })
+})
+
+test("deepCompact: should leave Date and RegExp instances unchanged", () => {
+  const d = new Date(0)
+  const r = /x/
+  const result = deepCompact({ d, r, o: { x: undefined } } as object)
+  assert.deepStrictEqual(result, { d, r, o: {} })
 })

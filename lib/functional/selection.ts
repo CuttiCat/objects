@@ -1,3 +1,5 @@
+import { isPlainObject } from "@/checks/plain.js"
+
 /**
  * Выбирает из объекта только указанные ключи.
  *
@@ -100,4 +102,41 @@ export function omitBy(
  */
 export function compact<T extends object>(object: T): object {
   return omitBy(object, (_, v) => v == null)
+}
+
+/**
+ * Рекурсивно удаляет свойства со значениями `null` и `undefined` в plain-объектах.
+ * Массивы обрабатываются по элементам: элементы с `null`/`undefined` отбрасываются,
+ * вложенные объекты и массивы сжимаются рекурсивно.
+ * Значения, не являющиеся plain object (даты, регулярки, `Object.create(null)` и т.д.), не мутируются.
+ *
+ * @param object — исходный объект
+ * @returns новый объект без null/undefined на всех уровнях plain-объектов
+ *
+ * @example
+ * ```ts
+ * deepCompact({ a: 1, b: { c: undefined, d: 2 } })
+ * // { a: 1, b: { d: 2 } }
+ * ```
+ */
+export function deepCompact<T extends object>(object: T): object {
+  return deepCompactValue(object) as object
+}
+
+function deepCompactValue(value: unknown): unknown {
+  if (value == null) return value
+  if (Array.isArray(value)) return value.map(deepCompactValue).filter(v => v != null)
+
+  if (isPlainObject(value)) {
+    const out: Record<string, unknown> = {}
+
+    for (const [k, v] of Object.entries(value)) {
+      if (v == null) continue
+      out[k] = deepCompactValue(v)
+    }
+
+    return out
+  }
+
+  return value
 }
