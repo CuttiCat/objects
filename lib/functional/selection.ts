@@ -61,11 +61,13 @@ export function omit<T extends object, K extends keyof T>(
  * // { a: 1, c: 2 }
  * ```
  */
-export function pickBy(
-  object: object,
+export function pickBy<T extends object>(
+  object: T,
   predicate: (key: string, value: unknown) => boolean
-): object {
-  return Object.fromEntries(Object.entries(object).filter(([key, value]) => predicate(key, value)))
+): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(object).filter(([key, value]) => predicate(key, value))
+  ) as Partial<T>
 }
 
 /**
@@ -81,11 +83,13 @@ export function pickBy(
  * // { a: 1, c: 2 }
  * ```
  */
-export function omitBy(
-  object: object,
+export function omitBy<T extends object>(
+  object: T,
   predicate: (key: string, value: unknown) => boolean
-): object {
-  return Object.fromEntries(Object.entries(object).filter(([key, value]) => !predicate(key, value)))
+): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(object).filter(([key, value]) => !predicate(key, value))
+  ) as Partial<T>
 }
 
 /**
