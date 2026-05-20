@@ -13,7 +13,7 @@
 
 ## Обзор
 
-Библиотека предоставляет проверки (isPlainObject, isEmpty), преобразования объектов (mapKeys, mapValues, mapEntries) и слияние (deepMerge). Использует типы из `@moontalk/types`.
+Библиотека предоставляет проверки (isPlainObject, isEmpty), преобразования объектов (mapKeys, mapValues, mapEntries), слияние (deepMerge) и глубокое сравнение (deepEqual). Использует типы из `@moontalk/types`.
 
 ## Установка
 
@@ -31,6 +31,7 @@ import {
   mapValues,
   mapEntries,
   deepMerge,
+  deepEqual,
   pick,
   omit,
   pickBy,
@@ -47,6 +48,8 @@ isEmpty("")                // true
 mapKeys({ foo: 1 }, k => k.toUpperCase())  // { FOO: 1 }
 mapValues({ a: 1, b: 2 }, v => (v as number) * 2)  // { a: 2, b: 4 }
 deepMerge([{ a: 1, b: { x: 1 } }, { b: { y: 2 } }])  // { a: 1, b: { x: 1, y: 2 } }
+deepEqual({ a: 1 }, { a: 1 })                        // true
+deepEqual({ a: 1 }, { a: 2 })                        // false
 
 // Выбор и фильтрация
 pick({ a: 1, b: 2, c: 3 }, ["a", "c"])  // { a: 1, c: 3 }
@@ -73,6 +76,7 @@ deepCompact({ a: { b: undefined, c: 1 } })  // { a: { c: 1 } }
   - `options.arrayMergePolicy: "merge"` — сливать массивы по индексу (объекты в элементах — рекурсивно; примитивы — правый операнд)
   - для кортежей из 2–4 объектов тип результата выводится как пересечение (`T1 & T2 & …`)
   - типы: `DeepMergeOptions`, `ArrayDeepMergePolicy`
+- `deepEqual(a, b)` — рекурсивно сравнивает значения; plain object и массивы — по содержимому, `Date` — по `getTime()`, прочие объекты — только по ссылке
 - `pick(object, keys)` — выбирает указанные ключи
 - `omit(object, keys)` — исключает указанные ключи
 - `pickBy(object, predicate)` — выбирает пары по предикату
