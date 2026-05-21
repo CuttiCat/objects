@@ -76,7 +76,10 @@ deepCompact({ a: { b: undefined, c: 1 } })  // { a: { c: 1 } }
   - `options.arrayMergePolicy: "merge"` — сливать массивы по индексу (объекты в элементах — рекурсивно; примитивы — правый операнд)
   - для кортежей из 2–4 объектов тип результата выводится как пересечение (`T1 & T2 & …`)
   - типы: `DeepMergeOptions`, `ArrayDeepMergePolicy`
-- `deepEqual(a, b)` — рекурсивно сравнивает значения; plain object и массивы — по содержимому, `Date` — по `getTime()`, прочие объекты — только по ссылке
+- `deepEqual(a, b, options?)` — рекурсивно сравнивает значения; plain object и массивы — по содержимому, `Date` — по `getTime()`, прочие объекты — только по ссылке
+  - `options.nullAsUndefined` — `null` и `undefined` равны друг другу
+  - `options.missingKeyAsUndefined` — отсутствующий ключ в plain object равен явному `undefined`
+  - тип: `DeepEqualOptions`
 - `pick(object, keys)` — выбирает указанные ключи
 - `omit(object, keys)` — исключает указанные ключи
 - `pickBy(object, predicate)` — выбирает пары по предикату

@@ -66,3 +66,33 @@ test("deepEqual: nested Date in plain object", () => {
   assert.strictEqual(deepEqual({ createdAt: new Date(42) }, { createdAt: new Date(42) }), true)
   assert.strictEqual(deepEqual({ createdAt: new Date(42) }, { createdAt: new Date(43) }), false)
 })
+
+test("deepEqual: nullAsUndefined treats null and undefined as equal", () => {
+  const opts = { nullAsUndefined: true }
+
+  assert.strictEqual(deepEqual(null, undefined), false)
+  assert.strictEqual(deepEqual(null, undefined, opts), true)
+  assert.strictEqual(deepEqual({ a: null }, { a: undefined }, opts), true)
+  assert.strictEqual(deepEqual([null], [undefined], opts), true)
+  assert.strictEqual(deepEqual(0, null, opts), false)
+})
+
+test("deepEqual: missingKeyAsUndefined treats absent keys like undefined", () => {
+  const opts = { missingKeyAsUndefined: true }
+
+  assert.strictEqual(deepEqual({}, { a: undefined }), false)
+  assert.strictEqual(deepEqual({}, { a: undefined }, opts), true)
+  assert.strictEqual(deepEqual({ a: 1 }, { a: 1, b: undefined }, opts), true)
+  assert.strictEqual(deepEqual({ a: 1 }, { a: 2 }, opts), false)
+  assert.strictEqual(
+    deepEqual({ nested: { x: 1 } }, { nested: { x: 1, y: undefined } }, opts),
+    true
+  )
+})
+
+test("deepEqual: nullAsUndefined and missingKeyAsUndefined together", () => {
+  const opts = { nullAsUndefined: true, missingKeyAsUndefined: true }
+
+  assert.strictEqual(deepEqual({ page: 1 }, { page: 1, sortBy: undefined }, opts), true)
+  assert.strictEqual(deepEqual({ sex: null }, {}, opts), true)
+})
