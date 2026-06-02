@@ -1,4 +1,4 @@
-import type { FullyUndefinable } from "@moontalk/types"
+import type { FullyUndefinable } from "@cutticat/types"
 import { isPlainObject } from "@/checks/plain.js"
 
 /** Опции для {@link deepEqual}. */

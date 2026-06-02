@@ -1,4 +1,4 @@
-import type { DeepReadonly, FullyUndefinable } from "@moontalk/types"
+import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 
 /**
  * Опции для функции isEmpty.

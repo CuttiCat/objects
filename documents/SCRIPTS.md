@@ -1,6 +1,6 @@
-# Скрипты @moontalk/objects
+# Скрипты @cutticat/objects
 
-> Документация по скриптам [`package.json`](../package.json) библиотеки утилит для работы с объектами MoonTalk
+> Документация по скриптам [`package.json`](../package.json) библиотеки утилит для работы с объектами CuttiCat
 
 ## Содержание
 

@@ -1,4 +1,4 @@
-import type { OwnKey, KeyToOwn, Key } from "@moontalk/types"
+import type { OwnKey, KeyToOwn, Key } from "@cutticat/types"
 
 /**
  * Преобразует ключи объекта через callback.

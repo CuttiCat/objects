@@ -1,6 +1,6 @@
-# @moontalk/objects
+# @cutticat/objects
 
-Библиотека утилит для работы с объектами в проекте MoonTalk.
+Библиотека утилит для работы с объектами в проекте CuttiCat.
 
 ## Содержание
 
@@ -13,12 +13,12 @@
 
 ## Обзор
 
-Библиотека предоставляет проверки (isPlainObject, isEmpty), преобразования объектов (mapKeys, mapValues, mapEntries), слияние (deepMerge) и глубокое сравнение (deepEqual). Использует типы из `@moontalk/types`.
+Библиотека предоставляет проверки (isPlainObject, isEmpty), преобразования объектов (mapKeys, mapValues, mapEntries), слияние (deepMerge) и глубокое сравнение (deepEqual). Использует типы из `@cutticat/types`.
 
 ## Установка
 
 ```bash
-pnpm i @moontalk/objects
+pnpm i @cutticat/objects
 ```
 
 ## Быстрый старт
@@ -38,7 +38,7 @@ import {
   omitBy,
   compact,
   deepCompact,
-} from "@moontalk/objects"
+} from "@cutticat/objects"
 
 // Проверки
 isPlainObject({ a: 1 })   // true

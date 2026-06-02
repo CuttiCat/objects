@@ -1,4 +1,4 @@
-import type { DeepReadonly, FullyUndefinable } from "@moontalk/types"
+import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 
 /** Политика слияния массивов при глубоком merge. */
 export type ArrayDeepMergePolicy = "replace" | "merge"
