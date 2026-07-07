@@ -1,7 +1,7 @@
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 
 /**
- * Опции для функции isEmpty.
+ * Options for the isEmpty function.
  *
  * @example
  * ```ts
@@ -11,45 +11,45 @@ import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
  * ```
  */
 export type IsEmptyOptions = FullyUndefinable<{
-  /** Опции игнорирования значений */
+  /** Value ignore options */
   ignore: FullyUndefinable<{
-    /** Игнорировать undefined */
+    /** Ignore undefined */
     undefined: boolean
-    /** Игнорировать null */
+    /** Ignore null */
     null: boolean
-    /** Игнорировать пустые строки */
+    /** Ignore empty strings */
     emptyStrings: boolean
-    /** Игнорировать пустые массивы */
+    /** Ignore empty arrays */
     emptyArrays: boolean
-    /** Игнорировать пустые объекты */
+    /** Ignore empty objects */
     emptyObjects: boolean
   }>
 
-  /** Опции учёта значений */
+  /** Value count options */
   count: FullyUndefinable<{
-    /** Учитывать пробельные строки */
+    /** Count blank strings */
     blankStrings: boolean
-    /** Учитывать нули */
+    /** Count zeros */
     zeroNumbers: boolean
-    /** Учитывать false */
+    /** Count false */
     falseBooleans: boolean
-    /** Учитывать функции */
+    /** Count functions */
     functions: boolean
-    /** Учитывать символы */
+    /** Count symbols */
     symbols: boolean
   }>
 
-  /** Не рекурсировать во вложенные объекты */
+  /** Do not recurse into nested objects */
   noRecursive: boolean
 }>
 
 /**
- * Проверяет, является ли значение пустым.
- * Учитывает строки, числа, массивы, объекты и опции ignore/count.
+ * Checks whether a value is empty.
+ * Considers strings, numbers, arrays, objects, and ignore/count options.
  *
- * @param value — значение для проверки
- * @param options — опции проверки (ignore, count, noRecursive)
- * @returns `true`, если значение пустое, иначе `false`
+ * @param value — value to check
+ * @param options — check options (ignore, count, noRecursive)
+ * @returns `true` if the value is empty, otherwise `false`
  *
  * @example
  * ```ts

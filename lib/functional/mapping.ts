@@ -1,11 +1,11 @@
 import type { OwnKey, KeyToOwn, Key } from "@cutticat/types"
 
 /**
- * Преобразует ключи объекта через callback.
+ * Transforms object keys via a callback.
  *
- * @param object — исходный объект
- * @param callback — функция преобразования ключа
- * @returns новый объект с преобразованными ключами
+ * @param object — source object
+ * @param callback — key transformation function
+ * @returns new object with transformed keys
  *
  * @example
  * ```ts
@@ -18,11 +18,11 @@ export function mapKeys<T extends object>(object: T, callback: (key: keyof T) =>
 }
 
 /**
- * Преобразует значения объекта через callback.
+ * Transforms object values via a callback.
  *
- * @param object — исходный объект
- * @param callback — функция преобразования значения
- * @returns новый объект с преобразованными значениями
+ * @param object — source object
+ * @param callback — value transformation function
+ * @returns new object with transformed values
  *
  * @example
  * ```ts
@@ -38,12 +38,12 @@ export function mapValues<T extends object>(
 }
 
 /**
- * Преобразует пары ключ-значение объекта через callback.
- * Базовая функция для mapKeys и mapValues.
+ * Transforms object key-value pairs via a callback.
+ * Base function for mapKeys and mapValues.
  *
- * @param object — исходный объект
- * @param callback — функция, возвращающая [новыйКлюч, новоеЗначение]
- * @returns новый объект
+ * @param object — source object
+ * @param callback — function returning [newKey, newValue]
+ * @returns new object
  *
  * @example
  * ```ts

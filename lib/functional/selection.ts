@@ -1,11 +1,11 @@
 import { isPlainObject } from "@/checks/plain.js"
 
 /**
- * Выбирает из объекта только указанные ключи.
+ * Selects only the specified keys from an object.
  *
- * @param object — исходный объект
- * @param keys — массив ключей для выбора
- * @returns новый объект с выбранными ключами
+ * @param object — source object
+ * @param keys — array of keys to select
+ * @returns new object with selected keys
  *
  * @example
  * ```ts
@@ -25,11 +25,11 @@ export function pick<T extends object, K extends keyof T>(
 }
 
 /**
- * Исключает указанные ключи из объекта.
+ * Excludes the specified keys from an object.
  *
- * @param object — исходный объект
- * @param keys — массив ключей для исключения
- * @returns новый объект без указанных ключей
+ * @param object — source object
+ * @param keys — array of keys to exclude
+ * @returns new object without the specified keys
  *
  * @example
  * ```ts
@@ -49,11 +49,11 @@ export function omit<T extends object, K extends keyof T>(
 }
 
 /**
- * Выбирает из объекта только те пары, для которых predicate возвращает true.
+ * Selects only pairs for which the predicate returns true.
  *
- * @param object — исходный объект
- * @param predicate — функция проверки (key, value) => boolean
- * @returns новый объект
+ * @param object — source object
+ * @param predicate — check function (key, value) => boolean
+ * @returns new object
  *
  * @example
  * ```ts
@@ -71,11 +71,11 @@ export function pickBy<T extends object>(
 }
 
 /**
- * Исключает из объекта пары, для которых predicate возвращает true.
+ * Excludes pairs for which the predicate returns true.
  *
- * @param object — исходный объект
- * @param predicate — функция проверки (key, value) => boolean
- * @returns новый объект
+ * @param object — source object
+ * @param predicate — check function (key, value) => boolean
+ * @returns new object
  *
  * @example
  * ```ts
@@ -93,10 +93,10 @@ export function omitBy<T extends object>(
 }
 
 /**
- * Удаляет из объекта свойства со значениями null и undefined.
+ * Removes properties with null and undefined values from an object.
  *
- * @param object — исходный объект
- * @returns новый объект без null/undefined
+ * @param object — source object
+ * @returns new object without null/undefined
  *
  * @example
  * ```ts
@@ -109,13 +109,13 @@ export function compact<T extends object>(object: T): object {
 }
 
 /**
- * Рекурсивно удаляет свойства со значениями `null` и `undefined` в plain-объектах.
- * Массивы обрабатываются по элементам: элементы с `null`/`undefined` отбрасываются,
- * вложенные объекты и массивы сжимаются рекурсивно.
- * Значения, не являющиеся plain object (даты, регулярки, `Object.create(null)` и т.д.), не мутируются.
+ * Recursively removes properties with `null` and `undefined` values in plain objects.
+ * Arrays are processed element-wise: elements with `null`/`undefined` are dropped,
+ * nested objects and arrays are compacted recursively.
+ * Values that are not plain objects (dates, regexes, `Object.create(null)`, etc.) are not mutated.
  *
- * @param object — исходный объект
- * @returns новый объект без null/undefined на всех уровнях plain-объектов
+ * @param object — source object
+ * @returns new object without null/undefined at all levels of plain objects
  *
  * @example
  * ```ts

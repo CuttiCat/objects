@@ -1,27 +1,27 @@
 # @cutticat/objects
 
-Библиотека утилит для работы с объектами в проекте CuttiCat.
+Object utility library.
 
-## Содержание
+## Contents
 
-- [Обзор](#обзор)
-- [Установка](#установка)
-- [Быстрый старт](#быстрый-старт)
+- [Overview](#overview)
+- [Installation](#installation)
+- [Quick start](#quick-start)
 - [API](#api)
-- [Документация](#документация)
-- [Требования](#требования)
+- [Documentation](#documentation)
+- [Requirements](#requirements)
 
-## Обзор
+## Overview
 
-Библиотека предоставляет проверки (isPlainObject, isEmpty), преобразования объектов (mapKeys, mapValues, mapEntries), слияние (deepMerge) и глубокое сравнение (deepEqual). Использует типы из `@cutticat/types`.
+The library provides checks (isPlainObject, isEmpty), object transformations (mapKeys, mapValues, mapEntries), merging (deepMerge), and deep comparison (deepEqual). Uses types from `@cutticat/types`.
 
-## Установка
+## Installation
 
 ```bash
 pnpm i @cutticat/objects
 ```
 
-## Быстрый старт
+## Quick start
 
 ```typescript
 import {
@@ -40,18 +40,18 @@ import {
   deepCompact,
 } from "@cutticat/objects"
 
-// Проверки
+// Checks
 isPlainObject({ a: 1 })   // true
 isEmpty("")                // true
 
-// Преобразования
+// Transformations
 mapKeys({ foo: 1 }, k => k.toUpperCase())  // { FOO: 1 }
 mapValues({ a: 1, b: 2 }, v => (v as number) * 2)  // { a: 2, b: 4 }
 deepMerge([{ a: 1, b: { x: 1 } }, { b: { y: 2 } }])  // { a: 1, b: { x: 1, y: 2 } }
 deepEqual({ a: 1 }, { a: 1 })                        // true
 deepEqual({ a: 1 }, { a: 2 })                        // false
 
-// Выбор и фильтрация
+// Selection and filtering
 pick({ a: 1, b: 2, c: 3 }, ["a", "c"])  // { a: 1, c: 3 }
 omit({ a: 1, b: 2, c: 3 }, ["b"])       // { a: 1, c: 3 }
 compact({ a: 1, b: null, c: undefined })  // { a: 1 }
@@ -62,42 +62,43 @@ deepCompact({ a: { b: undefined, c: 1 } })  // { a: { c: 1 } }
 
 ### Checks
 
-- `isPlainObject(value)` — проверяет, является ли значение plain object (исключает Date, RegExp, массивы)
-- `isEmpty(value, options?)` — проверяет пустоту (строки, массивы, объекты; рекурсивно — пусто только если все элементы пустые)
-- `IsEmptyOptions` — опции: `ignore`, `count`, `noRecursive`
+- `isPlainObject(value)` — checks whether the value is a plain object (excludes Date, RegExp, arrays)
+- `isEmpty(value, options?)` — checks emptiness (strings, arrays, objects; recursively — empty only if all elements are empty)
+- `IsEmptyOptions` — options: `ignore`, `count`, `noRecursive`
 
 ### Functional
 
-- `mapKeys(object, callback)` — преобразует ключи
-- `mapValues(object, callback)` — преобразует значения
-- `mapEntries(object, callback)` — преобразует пары ключ-значение
-- `deepMerge(objects, options?)` — рекурсивно объединяет объекты из **массива** `objects` (слева направо, последний выигрывает); `null`/`undefined` в массиве пропускаются
-  - по умолчанию **массивы в значениях** заменяются целиком (как в v2)
-  - `options.arrayMergePolicy: "merge"` — сливать массивы по индексу (объекты в элементах — рекурсивно; примитивы — правый операнд)
-  - для кортежей из 2–4 объектов тип результата выводится как пересечение (`T1 & T2 & …`)
-  - типы: `DeepMergeOptions`, `ArrayDeepMergePolicy`
-- `deepEqual(a, b, options?)` — рекурсивно сравнивает значения; plain object и массивы — по содержимому, `Date` — по `getTime()`, прочие объекты — только по ссылке
-  - `options.nullAsUndefined` — `null` и `undefined` равны друг другу
-  - `options.missingKeyAsUndefined` — отсутствующий ключ в plain object равен явному `undefined`
-  - тип: `DeepEqualOptions`
-- `pick(object, keys)` — выбирает указанные ключи
-- `omit(object, keys)` — исключает указанные ключи
-- `pickBy(object, predicate)` — выбирает пары по предикату
-- `omitBy(object, predicate)` — исключает пары по предикату
-- `compact(object)` — удаляет null и undefined только на верхнем уровне объекта
-- `deepCompact(object)` — рекурсивно удаляет null и undefined в plain-объектах; в массивах отбрасывает null/undefined элементы
+- `mapKeys(object, callback)` — transforms keys
+- `mapValues(object, callback)` — transforms values
+- `mapEntries(object, callback)` — transforms key-value pairs
+- `deepMerge(objects, options?)` — recursively merges objects from an **array** `objects` (left to right, last wins); `null`/`undefined` entries in the array are skipped
+  - by default **arrays in values** are replaced entirely (as in v2)
+  - `options.arrayMergePolicy: "merge"` — merge arrays by index (objects in elements — recursively; primitives — right operand wins)
+  - for tuples of 2–4 objects, the result type is inferred as an intersection (`T1 & T2 & …`)
+  - types: `DeepMergeOptions`, `ArrayDeepMergePolicy`
+- `deepEqual(a, b, options?)` — recursively compares values; plain objects and arrays — by content, `Date` — by `getTime()`, other objects — by reference only
+  - `options.nullAsUndefined` — `null` and `undefined` are equal
+  - `options.missingKeyAsUndefined` — a missing key in a plain object equals an explicit `undefined`
+  - type: `DeepEqualOptions`
+- `pick(object, keys)` — selects specified keys
+- `omit(object, keys)` — excludes specified keys
+- `pickBy(object, predicate)` — selects pairs matching the predicate
+- `omitBy(object, predicate)` — excludes pairs matching the predicate
+- `compact(object)` — removes null and undefined only at the top level of the object
+- `deepCompact(object)` — recursively removes null and undefined in plain objects; in arrays, drops null/undefined elements
 
-## Документация
+## Documentation
 
-Подробная документация:
+Further documentation:
 
-- [Структура проекта](documents/STRUCTURE.md)
-- [Скрипты](documents/SCRIPTS.md)
-- [Руководство по стилю](documents/STYLE_GUIDE.md)
+- [Project structure](documents/STRUCTURE.md)
+- [Scripts](documents/SCRIPTS.md)
+- [Style guide](documents/STYLE_GUIDE.md)
+- [Contributing](documents/CONTRIBUTING.md)
 
-Полная документация API доступна в JSDoc-комментариях. Используйте автодополнение IDE для просмотра.
+Full API documentation is available in JSDoc comments. Use IDE autocomplete to browse.
 
-## Требования
+## Requirements
 
 - Node.js >= 22.0.0
 - pnpm >= 10.17.0

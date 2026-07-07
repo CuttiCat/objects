@@ -1,32 +1,32 @@
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 
-/** Политика слияния массивов при глубоком merge. */
+/** Array merge policy for deep merge. */
 export type ArrayDeepMergePolicy = "replace" | "merge"
 
 /**
- * Опции для {@link deepMerge}.
+ * Options for {@link deepMerge}.
  *
- * Все поля опциональны: неуказанные значения совпадают с поведением по умолчанию
- * (для массивов — см. `arrayMergePolicy` ниже).
+ * All fields are optional: unspecified values match the default behavior
+ * (for arrays — see `arrayMergePolicy` below).
  */
 export type DeepMergeOptions = FullyUndefinable<{
   /**
-   * Как сливать значения, если по одному и тому же ключу в левом и правом объекте лежат массивы.
+   * How to merge values when both the left and right objects have arrays under the same key.
    *
-   * - **`replace`** (по умолчанию) — правый массив целиком заменяет левый.
-   * - **`merge`** — поэлементное слияние по индексу: обычные объекты сливаются рекурсивно через
-   *   `deepMerge`; скаляры и несовпадение типов — побеждает правый элемент, если он задан;
-   *   вложенные массивы снова обрабатываются по этой же политике.
+   * - **`replace`** (default) — the right array fully replaces the left.
+   * - **`merge`** — element-wise merge by index: plain objects are merged recursively via
+   *   `deepMerge`; scalars and type mismatches — the right element wins if defined;
+   *   nested arrays are handled with the same policy.
    */
   arrayMergePolicy: ArrayDeepMergePolicy
 }>
 
 /**
- * Рекурсивно объединяет объекты. Значения правых объектов перезаписывают левые.
- * По умолчанию массивы заменяются целиком (не мержатся по индексам).
- * `null` и `undefined` в массиве аргументов пропускаются.
+ * Recursively merges objects. Values from right-hand objects overwrite left-hand ones.
+ * By default arrays are replaced entirely (not merged by index).
+ * `null` and `undefined` in the arguments array are skipped.
  *
- * @param objects — объекты для объединения (слева направо, последний выигрывает)
+ * @param objects — objects to merge (left to right, last wins)
  * @param options — {@link DeepMergeOptions}
  *
  * @example

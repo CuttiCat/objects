@@ -1,10 +1,10 @@
 /**
- * Проверяет, является ли значение «плоским» объектом (plain object).
- * Исключает null, undefined, массивы, функции и объекты с кастомным прототипом (Date, RegExp и т.д.).
- * Объекты без прототипа (Object.create(null)) возвращают false.
+ * Checks whether a value is a plain object.
+ * Excludes null, undefined, arrays, functions, and objects with a custom prototype (Date, RegExp, etc.).
+ * Objects without a prototype (Object.create(null)) return false.
  *
- * @param value — значение для проверки
- * @returns `true`, если значение — plain object (Record<string, unknown>)
+ * @param value — value to check
+ * @returns `true` if the value is a plain object (Record<string, unknown>)
  *
  * @example
  * ```ts

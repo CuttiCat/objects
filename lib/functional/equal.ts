@@ -1,29 +1,29 @@
 import type { FullyUndefinable } from "@cutticat/types"
 import { isPlainObject } from "@/checks/plain.js"
 
-/** Опции для {@link deepEqual}. */
+/** Options for {@link deepEqual}. */
 export type DeepEqualOptions = FullyUndefinable<{
-  /** Считать `null` и `undefined` равными друг другу */
+  /** Treat `null` and `undefined` as equal */
   nullAsUndefined: boolean
-  /** Считать отсутствующий ключ в plain object равным явному `undefined` */
+  /** Treat a missing key in a plain object as equal to an explicit `undefined` */
   missingKeyAsUndefined: boolean
 }>
 
 /**
- * Рекурсивно сравнивает два значения на глубокое равенство.
+ * Recursively compares two values for deep equality.
  *
- * - примитивы — через `Object.is` (в т.ч. `NaN`, `+0`/`-0`);
- * - `null`/`undefined` — по умолчанию различаются; с `nullAsUndefined` — равны;
- * - массивы — по длине и элементам;
- * - plain object — по собственным ключам (`Reflect.ownKeys`) и значениям;
- *   с `missingKeyAsUndefined` ключ, есть только в одном объекте, сравнивается с `undefined`;
- * - `Date` — по `getTime()`;
- * - остальные объекты (RegExp, классы, `Object.create(null)` и т.д.) — только по ссылке.
+ * - primitives — via `Object.is` (including `NaN`, `+0`/`-0`);
+ * - `null`/`undefined` — distinct by default; equal with `nullAsUndefined`;
+ * - arrays — by length and elements;
+ * - plain objects — by own keys (`Reflect.ownKeys`) and values;
+ *   with `missingKeyAsUndefined`, a key present in only one object is compared to `undefined`;
+ * - `Date` — by `getTime()`;
+ * - other objects (RegExp, classes, `Object.create(null)`, etc.) — by reference only.
  *
- * @param a — первое значение
- * @param b — второе значение
+ * @param a — first value
+ * @param b — second value
  * @param options — {@link DeepEqualOptions}
- * @returns `true`, если значения глубоко равны
+ * @returns `true` if values are deeply equal
  *
  * @example
  * ```ts
