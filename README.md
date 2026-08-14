@@ -13,7 +13,9 @@ Object utility library.
 
 ## Overview
 
-The library provides checks (isPlainObject, isEmpty), object transformations (mapKeys, mapValues, mapEntries), merging (deepMerge), and deep comparison (deepEqual). Uses types from `@cutticat/types`.
+The library provides checks (isPlainObject, isEmpty), object transformations (mapKeys, mapValues,
+mapEntries), merging (deepMerge), and deep comparison (deepEqual). Uses types from
+`@cutticat/types`.
 
 ## Installation
 
@@ -62,8 +64,10 @@ deepCompact({ a: { b: undefined, c: 1 } })  // { a: { c: 1 } }
 
 ### Checks
 
-- `isPlainObject(value)` — checks whether the value is a plain object (excludes Date, RegExp, arrays)
-- `isEmpty(value, options?)` — checks emptiness (strings, arrays, objects; recursively — empty only if all elements are empty)
+- `isPlainObject(value)` — checks whether the value is a plain object (excludes Date, RegExp,
+  arrays)
+- `isEmpty(value, options?)` — checks emptiness (strings, arrays, objects; recursively — empty only
+  if all elements are empty)
 - `IsEmptyOptions` — options: `ignore`, `count`, `noRecursive`
 
 ### Functional
@@ -71,12 +75,15 @@ deepCompact({ a: { b: undefined, c: 1 } })  // { a: { c: 1 } }
 - `mapKeys(object, callback)` — transforms keys
 - `mapValues(object, callback)` — transforms values
 - `mapEntries(object, callback)` — transforms key-value pairs
-- `deepMerge(objects, options?)` — recursively merges objects from an **array** `objects` (left to right, last wins); `null`/`undefined` entries in the array are skipped
+- `deepMerge(objects, options?)` — recursively merges objects from an **array** `objects` (left to
+  right, last wins); `null`/`undefined` entries in the array are skipped
   - by default **arrays in values** are replaced entirely (as in v2)
-  - `options.arrayMergePolicy: "merge"` — merge arrays by index (objects in elements — recursively; primitives — right operand wins)
+  - `options.arrayMergePolicy: "merge"` — merge arrays by index (objects in elements — recursively;
+    primitives — right operand wins)
   - for tuples of 2–4 objects, the result type is inferred as an intersection (`T1 & T2 & …`)
   - types: `DeepMergeOptions`, `ArrayDeepMergePolicy`
-- `deepEqual(a, b, options?)` — recursively compares values; plain objects and arrays — by content, `Date` — by `getTime()`, other objects — by reference only
+- `deepEqual(a, b, options?)` — recursively compares values; plain objects and arrays — by content,
+  `Date` — by `getTime()`, other objects — by reference only
   - `options.nullAsUndefined` — `null` and `undefined` are equal
   - `options.missingKeyAsUndefined` — a missing key in a plain object equals an explicit `undefined`
   - type: `DeepEqualOptions`
@@ -85,7 +92,8 @@ deepCompact({ a: { b: undefined, c: 1 } })  // { a: { c: 1 } }
 - `pickBy(object, predicate)` — selects pairs matching the predicate
 - `omitBy(object, predicate)` — excludes pairs matching the predicate
 - `compact(object)` — removes null and undefined only at the top level of the object
-- `deepCompact(object)` — recursively removes null and undefined in plain objects; in arrays, drops null/undefined elements
+- `deepCompact(object)` — recursively removes null and undefined in plain objects; in arrays, drops
+  null/undefined elements
 
 ## Documentation
 
