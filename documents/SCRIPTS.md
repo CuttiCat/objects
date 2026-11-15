@@ -74,8 +74,8 @@ pnpm run postpack
 pnpm run test
 ```
 
-**Description**: Runs tests
-**Command**: `tsx --test "./tests/**/*.test.ts"`
+**Description**: Checks the types, type-level asserts included, then runs the tests
+**Command**: `tsc --noEmit && tsx --test "./tests/**/*.test.ts"`
 
 ### `test:watch`
 

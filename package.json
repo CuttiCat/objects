@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "3.4.4",
+  "version": "4.0.0",
   "description": "CuttiCat library with miscellaneous utilities for working with objects",
   "author": "Maksim Victorovich Fomin",
   "repository": {
@@ -33,14 +33,14 @@
     "format:check": "biome format .",
     "clean": "rimraf ./dist",
     "build": "tsc --noEmit -p ./tsconfig.build.json && tsdown",
-    "test": "tsx --test \"./tests/**/*.test.ts\"",
+    "test": "tsc --noEmit && tsx --test \"./tests/**/*.test.ts\"",
     "test:watch": "tsx --test --watch \"./tests/**/*.test.ts\"",
     "test:coverage": "tsx --test --experimental-test-coverage \"./tests/**/*.test.ts\"",
     "prepack": "md-url-map pack",
     "postpack": "git checkout -- README.md"
   },
   "dependencies": {
-    "@cutticat/types": "^1.7.2"
+    "@cutticat/types": "^2.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",

@@ -1,116 +1,144 @@
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
+import { isPlainObject } from "@/checks/plain.js"
+import { ownKeys, readValue } from "@/internal/own.js"
 
-/**
- * Options for the isEmpty function.
- *
- * @example
- * ```ts
- * isEmpty("", { ignore: { emptyStrings: true } })  // false
- * isEmpty(0, { count: { zeroNumbers: true } })     // true
- * isEmpty({ a: "" }, { noRecursive: true })        // false (object has key)
- * ```
- */
+/** Options for {@link isEmpty}. */
 export type IsEmptyOptions = FullyUndefinable<{
-  /** Value ignore options */
+  /** Values that count as empty by default and should not. */
   ignore: FullyUndefinable<{
-    /** Ignore undefined */
+    /** `undefined` is not empty. Defaults to `false`. */
     undefined: boolean
-    /** Ignore null */
+    /** `null` is not empty. Defaults to `false`. */
     null: boolean
-    /** Ignore empty strings */
+    /** `""` is not empty. Defaults to `false`. */
     emptyStrings: boolean
-    /** Ignore empty arrays */
+    /** An empty array or typed array is not empty. Defaults to `false`. */
     emptyArrays: boolean
-    /** Ignore empty objects */
+    /** A plain object without own enumerable properties is not empty. Defaults to `false`. */
     emptyObjects: boolean
+    /** A `Map` or `Set` without entries is not empty. Defaults to `false`. */
+    emptyCollections: boolean
   }>
 
-  /** Value count options */
+  /** Values that do not count as empty by default and should. */
   count: FullyUndefinable<{
-    /** Count blank strings */
+    /** A string of whitespace is empty; `""` follows `ignore.emptyStrings`. Defaults to `false`. */
     blankStrings: boolean
-    /** Count zeros */
+    /** `0` and `0n` are empty. Defaults to `false`. */
     zeroNumbers: boolean
-    /** Count false */
+    /** `false` is empty. Defaults to `false`. */
     falseBooleans: boolean
-    /** Count functions */
+    /** A function is empty. Defaults to `false`. */
     functions: boolean
-    /** Count symbols */
+    /** A symbol is empty. Defaults to `false`. */
     symbols: boolean
   }>
 
-  /** Do not recurse into nested objects */
+  /**
+   * Look at the container only: an array, typed array, plain object, `Map`, or `Set` with entries
+   * is not empty even when every entry is. Defaults to `false`.
+   */
   noRecursive: boolean
 }>
 
 /**
- * Checks whether a value is empty.
- * Considers strings, numbers, arrays, objects, and ignore/count options.
+ * Checks whether a value is empty: `undefined`, `null`, `""`, or an array, typed array, plain
+ * object, `Map`, or `Set` without entries. Containers are checked recursively, so `{ a: "" }` is
+ * empty too, and so is a container that only leads back to itself. Other objects, such as
+ * `Date`, `RegExp`, boxed primitives, or class instances, are never empty. `ignore` and `count`
+ * shift what counts.
  *
- * @param value — value to check
- * @param options — check options (ignore, count, noRecursive)
- * @returns `true` if the value is empty, otherwise `false`
+ * @param value - Value to check.
+ * @param options - What counts as empty.
+ * @returns `true` when the value is empty.
  *
  * @example
- * ```ts
- * isEmpty("")           // true
- * isEmpty([])           // true
- * isEmpty({})           // true
- * isEmpty(null)         // true
- * isEmpty(undefined)    // true
- * isEmpty("  ", { count: { blankStrings: true } })  // true
- * isEmpty([1, 2, 3])    // false
+ * ```typescript
+ * isEmpty("") // true
+ * isEmpty({ a: [], b: { c: null } }) // true
+ * isEmpty(new Map()) // true
+ * isEmpty(new Date()) // false
+ * isEmpty("  ", { count: { blankStrings: true } }) // true
+ * isEmpty({ a: "" }, { noRecursive: true }) // false
  * ```
  */
-export function isEmpty(value: unknown, options: DeepReadonly<IsEmptyOptions> = {}): boolean {
-  const { ignore = {}, count = {}, noRecursive = false } = options
+export function isEmpty(
+  value: unknown,
+  { ignore = {}, count = {}, noRecursive = false }: DeepReadonly<IsEmptyOptions> = {}
+): boolean {
+  // Containers being checked, which a cycle may lead back to
+  const checking = new WeakSet<object>()
 
-  switch (typeof value) {
-    case "string":
-      if (!ignore.emptyStrings && value === "") return true
-      if (count.blankStrings && value.trim() === "") return true
-      return false
+  return check(value)
 
-    case "number":
-      return (count.zeroNumbers ?? false) && value === 0
+  // Helpers
 
-    case "bigint":
-      return (count.zeroNumbers ?? false) && value === 0n
+  function check(value: unknown): boolean {
+    switch (typeof value) {
+      case "string":
+        if (value === "") return !ignore.emptyStrings
+        return (count.blankStrings ?? false) && value.trim() === ""
 
-    case "boolean":
-      return (count.falseBooleans ?? false) && value === false
+      case "number":
+        return (count.zeroNumbers ?? false) && value === 0
 
-    case "undefined":
-      return !ignore.undefined
+      case "bigint":
+        return (count.zeroNumbers ?? false) && value === 0n
 
-    case "function":
-      return count.functions ?? false
+      case "boolean":
+        return (count.falseBooleans ?? false) && !value
 
-    case "symbol":
-      return count.symbols ?? false
+      case "undefined":
+        return !ignore.undefined
 
-    case "object":
-      if (!ignore.null && value == null) return true
+      case "function":
+        return count.functions ?? false
 
-      if (Array.isArray(value)) {
-        if (!ignore.emptyArrays && value.length === 0) return true
-        if (!noRecursive) return !value.some(item => !isEmpty(item, options))
+      case "symbol":
+        return count.symbols ?? false
 
-        return false
+      case "object": {
+        if (value === null) return !ignore.null
+
+        const entries = containerEntries(value)
+        if (entries === undefined) return false
+
+        const ignored =
+          Array.isArray(value) || ArrayBuffer.isView(value)
+            ? ignore.emptyArrays
+            : value instanceof Map || value instanceof Set
+              ? ignore.emptyCollections
+              : ignore.emptyObjects
+
+        if (entries.length === 0) return !ignored
+        if (noRecursive) return false
+        if (checking.has(value)) return true
+
+        checking.add(value)
+
+        // By index, so a typed array is not copied and a hole reads as `undefined`
+        for (let index = 0; index < entries.length; index++) {
+          if (!check(entries[index])) return false
+        }
+
+        return true
       }
 
-      if (value != null) {
-        const values = Object.values(value)
+      default:
+        return true
+    }
+  }
 
-        if (!ignore.emptyObjects && values.length === 0) return true
-        if (!noRecursive) return !values.some(item => !isEmpty(item, options))
-
-        return false
-      }
-
-      return false
-
-    default:
-      return true
+  /**
+   * The entries of an array, typed array, plain object, `Map`, or `Set`; `undefined` for any
+   * other object.
+   */
+  function containerEntries(value: object): ArrayLike<unknown> | undefined {
+    if (Array.isArray(value)) return value
+    if (ArrayBuffer.isView(value) && !(value instanceof DataView)) return value as Uint8Array
+    if (value instanceof Map) return [...value.values()]
+    if (value instanceof Set) return [...value]
+    if (isPlainObject(value)) return ownKeys(value).map(key => readValue(value, key))
+    return undefined
   }
 }

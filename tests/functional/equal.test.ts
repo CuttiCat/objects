@@ -56,10 +56,29 @@ test("deepEqual: array vs plain object", () => {
   assert.strictEqual(deepEqual([1], { 0: 1 }), false)
 })
 
-test("deepEqual: non-plain objects are not value-compared", () => {
+test("deepEqual: built-ins are compared by content", () => {
   assert.strictEqual(deepEqual(new Date(0), new Date(0)), true)
-  assert.strictEqual(deepEqual(/a/u, /a/u), false)
-  assert.strictEqual(deepEqual(Object.create(null), Object.create(null)), false)
+  assert.strictEqual(deepEqual(/a/u, /a/u), true)
+  assert.strictEqual(deepEqual(/a/u, /a/g), false)
+  assert.strictEqual(deepEqual(new Map([[1, { a: 1 }]]), new Map([[1, { a: 1 }]])), true)
+  assert.strictEqual(deepEqual(new Map([[1, 1]]), new Map([[1, 2]])), false)
+  assert.strictEqual(deepEqual(new Set([1, { a: 1 }]), new Set([{ a: 1 }, 1])), true)
+  assert.strictEqual(deepEqual(new Set([1]), new Set([2])), false)
+  assert.strictEqual(deepEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2])), true)
+  assert.strictEqual(deepEqual(new Uint8Array([1]), new Int8Array([1])), false)
+})
+
+test("deepEqual: objects without a prototype are plain", () => {
+  const a = Object.assign(Object.create(null), { x: 1 })
+  const b = Object.assign(Object.create(null), { x: 1 })
+  assert.strictEqual(deepEqual(a, b), true)
+})
+
+test("deepEqual: class instances are compared by reference", () => {
+  class Point {
+    constructor(readonly x: number) {}
+  }
+  assert.strictEqual(deepEqual(new Point(1), new Point(1)), false)
 })
 
 test("deepEqual: nested Date in plain object", () => {
@@ -95,4 +114,91 @@ test("deepEqual: nullAsUndefined and missingKeyAsUndefined together", () => {
 
   assert.strictEqual(deepEqual({ page: 1 }, { page: 1, sortBy: undefined }, opts), true)
   assert.strictEqual(deepEqual({ sex: null }, {}, opts), true)
+})
+
+test("deepEqual: a hole in an array matches only a hole", () => {
+  // biome-ignore lint/suspicious/noSparseArray: the hole is the point
+  assert.strictEqual(deepEqual([, 1], [undefined, 1]), false)
+  assert.strictEqual(deepEqual(new Array(3), [1, 2, 3]), false)
+  assert.strictEqual(deepEqual(new Array(2), new Array(2)), true)
+  assert.strictEqual(
+    // biome-ignore lint/suspicious/noSparseArray: the hole is the point
+    deepEqual([, 1], [undefined, 1], { missingKeyAsUndefined: true }),
+    true
+  )
+})
+
+test("deepEqual: each object element of a Set matches a different one", () => {
+  const twice = new Set([{ x: 1 }, { x: 1 }])
+  const mixed = new Set([{ x: 1 }, { y: 2 }])
+  assert.strictEqual(deepEqual(twice, mixed), false)
+  assert.strictEqual(deepEqual(mixed, twice), false)
+  assert.strictEqual(deepEqual(mixed, new Set([{ y: 2 }, { x: 1 }])), true)
+})
+
+test("deepEqual: cyclic structures", () => {
+  type Node = { value: number; next?: Node }
+  const a: Node = { value: 1 }
+  a.next = a
+  const b: Node = { value: 1 }
+  b.next = b
+  const c: Node = { value: 2 }
+  c.next = c
+  assert.strictEqual(deepEqual(a, b), true)
+  assert.strictEqual(deepEqual(a, c), false)
+})
+
+test("deepEqual: missingKeyAsUndefined reads own enumerable properties only", () => {
+  const options = { missingKeyAsUndefined: true }
+  assert.strictEqual(deepEqual({}, { constructor: undefined }, options), true)
+  assert.strictEqual(deepEqual({}, JSON.parse('{"__proto__": {}}'), options), false)
+})
+
+test("deepEqual: a non-enumerable key is not compared, in either order", () => {
+  const hidden = Object.defineProperty({ y: 9, z: 1 }, "x", { value: 1, enumerable: false })
+  assert.strictEqual(deepEqual({ x: 1, z: 1 }, hidden), false)
+  assert.strictEqual(deepEqual(hidden, { x: 1, z: 1 }), false)
+})
+
+test("deepEqual: invalid dates are equal", () => {
+  assert.strictEqual(deepEqual(new Date(Number.NaN), new Date(Number.NaN)), true)
+})
+
+test("deepEqual: shared references are compared once", () => {
+  const build = (depth: number) => {
+    let node: object = { leaf: 1 }
+    for (let level = 0; level < depth; level++) node = { left: node, right: node }
+    return node
+  }
+  const started = performance.now()
+  assert.strictEqual(deepEqual(build(40), build(40)), true)
+  assert.ok(performance.now() - started < 1000)
+})
+
+test("deepEqual: a pair taken as equal inside a cycle is not remembered when it is not", () => {
+  // Matching p1 with q1 takes the pair as equal on the way back from c and d, then fails on k.
+  // Remembering c and d as equal then would wrongly match p2 with q2.
+  type Parent = { child: { back?: Parent }; k: number }
+  const c: { back?: Parent } = {}
+  const d: { back?: Parent } = {}
+  const p1: Parent = { child: c, k: 1 }
+  const q1: Parent = { child: d, k: 2 }
+  c.back = p1
+  d.back = q1
+  const p2: Parent = { child: c, k: 2 }
+  const q2: Parent = { child: d, k: 1 }
+  assert.strictEqual(deepEqual(new Set([p1, p2]), new Set([q1, q2])), false)
+})
+
+test("deepEqual: shared references inside a cycle are compared once", () => {
+  const build = (depth: number) => {
+    const root: { child?: object } = {}
+    let node: object = { leaf: 1 }
+    for (let level = 0; level < depth; level++) node = { left: node, right: node, root }
+    root.child = node
+    return root
+  }
+  const started = performance.now()
+  assert.strictEqual(deepEqual(build(30), build(30)), true)
+  assert.ok(performance.now() - started < 1000)
 })

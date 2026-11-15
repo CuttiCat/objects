@@ -6,13 +6,14 @@
 
 - [Overview](#overview)
 - [Root directory](#root-directory)
+- [Library layout](#library-layout)
 - [Configuration](#configuration)
 
 ## Overview
 
-`@cutticat/objects` is a library for detecting contact type (email/phone), normalization, and
-formatting. Built as an ESM module via tsdown. Source in `lib/`, tests in `tests/`, artifacts in
-`dist/`.
+`@cutticat/objects` is a library of object utilities: checks, selection, mapping, merging,
+comparison, and freezing. Built as an ESM module via tsdown. Source in `lib/`, tests in `tests/`,
+artifacts in `dist/`.
 
 ## Root directory
 
@@ -37,6 +38,28 @@ formatting. Built as an ESM module via tsdown. Source in `lib/`, tests in `tests
   - `.gitattributes`
   - `LICENSE.txt`
   - `README.md`
+
+## Library layout
+
+- `lib/`
+  - `index.ts` — public entry
+  - `internal/own.ts` — `ownKeys`, `isOwnEnumerable`, `toOwnKey`, `defineValue`, `readValue`: the
+    key and write rules every function shares (own enumerable keys with symbols; `"__proto__"` as
+    a plain property)
+  - `internal/types.ts` — `NotIterable`, which keeps arrays, `Map`, and `Set` out of the
+    functions over keys and values
+  - `checks/` — `plain.ts` (`isPlainObject`), `empty.ts` (`isEmpty`)
+  - `functional/`
+    - `selection.ts` — `pick`, `omit`, `pickBy`, `omitBy`, `compact`, `omitUndefined`, and their
+      deep forms
+    - `mapping.ts` — `mapKeys`, `mapValues`, `mapEntries`, `keys`, `entries`, `fromEntries`
+    - `merge.ts` — `deepMerge` and its result type `DeepMerged`
+    - `equal.ts` — `deepEqual`
+    - `freeze.ts` — `deepFreeze`
+
+Tests mirror `lib/`, `internal/` included. Each test file checks runtime behavior with
+`node:test` and result types with `AssertEqual` from `@cutticat/types`; `pnpm run test` runs
+`tsc --noEmit` first, so a wrong type fails the run.
 
 ## Configuration
 

@@ -1,146 +1,210 @@
+import type { DeepOmitValues, OmitValues } from "@cutticat/types"
 import { isPlainObject } from "@/checks/plain.js"
+import { defineValue, isOwnEnumerable, ownKeys, readValue, toOwnKey } from "@/internal/own.js"
+import type { AnyKey, AnyValue, NotIterable } from "@/internal/types.js"
 
 /**
- * Selects only the specified keys from an object.
+ * Selects the given keys of an object. A key the object does not have as an own enumerable
+ * property is skipped. As with `Pick`, a key of an index signature is typed as present.
  *
- * @param object — source object
- * @param keys — array of keys to select
- * @returns new object with selected keys
+ * @typeParam T - Source object type.
+ * @typeParam K - Selected keys.
+ * @param object - Source object.
+ * @param keys - Keys to keep, symbols included.
+ * @returns A new object with the own properties under `keys`.
  *
  * @example
- * ```ts
- * pick({ a: 1, b: 2, c: 3 }, ["a", "c"])
- * // { a: 1, c: 3 }
+ * ```typescript
+ * pick({ a: 1, b: 2, c: 3 }, ["a", "c"]) // { a: 1, c: 3 }
  * ```
  */
 export function pick<T extends object, K extends keyof T>(
-  object: T,
+  object: T & NotIterable,
   keys: readonly K[]
 ): Pick<T, K> {
-  const keysSet = new Set(keys as readonly string[])
-  return Object.fromEntries(Object.entries(object).filter(([key]) => keysSet.has(key))) as Pick<
-    T,
-    K
-  >
+  const result = {}
+
+  for (const key of keys) {
+    if (isOwnEnumerable(object, key)) defineValue(result, key, object[key])
+  }
+
+  return result as Pick<T, K>
 }
 
 /**
- * Excludes the specified keys from an object.
+ * Leaves out the given keys of an object.
  *
- * @param object — source object
- * @param keys — array of keys to exclude
- * @returns new object without the specified keys
+ * @typeParam T - Source object type.
+ * @typeParam K - Dropped keys.
+ * @param object - Source object.
+ * @param keys - Keys to drop, symbols included.
+ * @returns A new object with the other own enumerable properties.
  *
  * @example
- * ```ts
- * omit({ a: 1, b: 2, c: 3 }, ["b"])
- * // { a: 1, c: 3 }
+ * ```typescript
+ * omit({ a: 1, b: 2, c: 3 }, ["b"]) // { a: 1, c: 3 }
  * ```
  */
 export function omit<T extends object, K extends keyof T>(
-  object: T,
+  object: T & NotIterable,
   keys: readonly K[]
-): Omit<T, K> {
-  const keysSet = new Set(keys as readonly string[])
-  return Object.fromEntries(Object.entries(object).filter(([key]) => !keysSet.has(key))) as Omit<
-    T,
-    K
-  >
+): OmitEach<T, K> {
+  const dropped = new Set(keys.map(toOwnKey))
+  return pickBy(object, key => !dropped.has(key)) as unknown as OmitEach<T, K>
 }
 
 /**
- * Selects only pairs for which the predicate returns true.
+ * Keeps the properties for which `predicate` returns `true`.
  *
- * @param object — source object
- * @param predicate — check function (key, value) => boolean
- * @returns new object
+ * @typeParam T - Source object type.
+ * @param object - Source object.
+ * @param predicate - Called with each own enumerable key, number keys as strings, and its value.
+ * @returns A new object with the kept properties.
  *
  * @example
- * ```ts
- * pickBy({ a: 1, b: 0, c: 2 }, (_, v) => (v as number) > 0)
- * // { a: 1, c: 2 }
+ * ```typescript
+ * pickBy({ a: 1, b: 0, c: 2 }, (_, value) => value > 0) // { a: 1, c: 2 }
  * ```
  */
 export function pickBy<T extends object>(
-  object: T,
-  predicate: (key: string, value: unknown) => boolean
+  object: T & NotIterable,
+  predicate: (key: AnyKey<T>, value: AnyValue<T>) => boolean
 ): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(object).filter(([key, value]) => predicate(key, value))
-  ) as Partial<T>
+  const result = {}
+
+  for (const key of ownKeys(object)) {
+    const value = readValue(object, key)
+    if (predicate(key as AnyKey<T>, value as AnyValue<T>)) defineValue(result, key, value)
+  }
+
+  return result as Partial<T>
 }
 
 /**
- * Excludes pairs for which the predicate returns true.
+ * Drops the properties for which `predicate` returns `true`: the counterpart of {@link pickBy}.
  *
- * @param object — source object
- * @param predicate — check function (key, value) => boolean
- * @returns new object
+ * @typeParam T - Source object type.
+ * @param object - Source object.
+ * @param predicate - Called with each own enumerable key, number keys as strings, and its value.
+ * @returns A new object without the dropped properties.
  *
  * @example
- * ```ts
- * omitBy({ a: 1, b: null, c: 2 }, (_, v) => v == null)
- * // { a: 1, c: 2 }
+ * ```typescript
+ * omitBy({ a: 1, b: null, c: 2 }, (_, value) => value === null) // { a: 1, c: 2 }
  * ```
  */
 export function omitBy<T extends object>(
-  object: T,
-  predicate: (key: string, value: unknown) => boolean
+  object: T & NotIterable,
+  predicate: (key: AnyKey<T>, value: AnyValue<T>) => boolean
 ): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(object).filter(([key, value]) => !predicate(key, value))
-  ) as Partial<T>
+  return pickBy(object, (key, value) => !predicate(key, value))
 }
 
 /**
- * Removes properties with null and undefined values from an object.
+ * Removes `null` and `undefined`: properties of a plain object, or elements of an array. A
+ * property that may hold them becomes optional in the result type. Other objects, such as `Date`,
+ * `Map`, or class instances, are returned as they are.
  *
- * @param object — source object
- * @returns new object without null/undefined
+ * @typeParam T - Object or array type.
+ * @param value - Object or array to filter.
+ * @returns A new object or array without `null` and `undefined`, or `value` itself.
  *
  * @example
- * ```ts
- * compact({ a: 1, b: null, c: undefined, d: 2 })
- * // { a: 1, d: 2 }
+ * ```typescript
+ * compact({ a: 1, b: null, c: undefined }) // { a: 1 }
+ * compact([1, null, 2]) // [1, 2]
  * ```
  */
-export function compact<T extends object>(object: T): object {
-  return omitBy(object, (_, v) => v == null)
+export function compact<T extends object>(value: T): OmitValues<T, null | undefined> {
+  return filterValues(value, isNullish) as OmitValues<T, null | undefined>
 }
 
 /**
- * Recursively removes properties with `null` and `undefined` values in plain objects.
- * Arrays are processed element-wise: elements with `null`/`undefined` are dropped,
- * nested objects and arrays are compacted recursively.
- * Values that are not plain objects (dates, regexes, `Object.create(null)`, etc.) are not mutated.
+ * Removes `undefined` but keeps `null`, as `exactOptionalPropertyTypes` needs: an option left
+ * `undefined` becomes absent.
  *
- * @param object — source object
- * @returns new object without null/undefined at all levels of plain objects
+ * @typeParam T - Object or array type.
+ * @param value - Object or array to filter.
+ * @returns A new object or array without `undefined`, or `value` itself for other objects.
  *
  * @example
- * ```ts
- * deepCompact({ a: 1, b: { c: undefined, d: 2 } })
- * // { a: 1, b: { d: 2 } }
+ * ```typescript
+ * omitUndefined({ a: 1, b: undefined, c: null }) // { a: 1, c: null }
  * ```
  */
-export function deepCompact<T extends object>(object: T): object {
-  return deepCompactValue(object) as object
+export function omitUndefined<T extends object>(value: T): OmitValues<T, undefined> {
+  return filterValues(value, isUndefined) as OmitValues<T, undefined>
 }
 
-function deepCompactValue(value: unknown): unknown {
-  if (value == null) return value
-  if (Array.isArray(value)) return value.map(deepCompactValue).filter(v => v != null)
+/**
+ * {@link compact} at every level: plain objects and arrays inside are filtered too. Other
+ * objects, such as `Date`, `Map`, or class instances, stay as they are. Plain objects and arrays
+ * that lead back to themselves are not supported: filtering them recurses without end.
+ *
+ * @typeParam T - Object or array type.
+ * @param value - Object or array to filter.
+ * @returns A new value without `null` and `undefined` at any level of plain objects and arrays.
+ *
+ * @example
+ * ```typescript
+ * deepCompact({ a: 1, b: { c: undefined, d: [2, null] } }) // { a: 1, b: { d: [2] } }
+ * ```
+ */
+export function deepCompact<T extends object>(value: T): DeepOmitValues<T, null | undefined> {
+  return deepFilterValues(value, isNullish) as DeepOmitValues<T, null | undefined>
+}
 
-  if (isPlainObject(value)) {
-    const out: Record<string, unknown> = {}
+/**
+ * {@link omitUndefined} at every level of plain objects and arrays; as with {@link deepCompact},
+ * structures that lead back to themselves are not supported.
+ *
+ * @typeParam T - Object or array type.
+ * @param value - Object or array to filter.
+ * @returns A new value without `undefined` at any level of plain objects and arrays.
+ *
+ * @example
+ * ```typescript
+ * deepOmitUndefined({ a: { b: undefined, c: null } }) // { a: { c: null } }
+ * ```
+ */
+export function deepOmitUndefined<T extends object>(value: T): DeepOmitValues<T, undefined> {
+  return deepFilterValues(value, isUndefined) as DeepOmitValues<T, undefined>
+}
 
-    for (const [k, v] of Object.entries(value)) {
-      if (v == null) continue
-      out[k] = deepCompactValue(v)
-    }
+/** `Omit` over each member of a union, as each member has keys of its own. */
+type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
-    return out
+// Filtering
+
+function isNullish(value: unknown): boolean {
+  return value == null
+}
+
+function isUndefined(value: unknown): boolean {
+  return value === undefined
+}
+
+/** One level: an array loses elements, a plain object properties; other objects stay. */
+function filterValues(value: object, isDropped: (value: unknown) => boolean): object {
+  if (Array.isArray(value)) return value.filter(item => !isDropped(item))
+  if (!isPlainObject(value)) return value
+  return pickBy(value, (_, item) => !isDropped(item))
+}
+
+/** Every level of plain objects and arrays; other values stay as they are. */
+function deepFilterValues(value: unknown, isDropped: (value: unknown) => boolean): unknown {
+  if (Array.isArray(value)) {
+    return value.filter(item => !isDropped(item)).map(item => deepFilterValues(item, isDropped))
   }
 
-  return value
+  if (!isPlainObject(value)) return value
+
+  const result = {}
+
+  for (const key of ownKeys(value)) {
+    const item = readValue(value, key)
+    if (!isDropped(item)) defineValue(result, key, deepFilterValues(item, isDropped))
+  }
+
+  return result
 }

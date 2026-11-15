@@ -24,7 +24,7 @@ test("isPlainObject: should return false for functions", () => {
     false
   )
   assert.strictEqual(
-    isPlainObject(() => {}),
+    isPlainObject(function named() {}),
     false
   )
 })
@@ -39,4 +39,39 @@ test("isPlainObject: should return false for primitives", () => {
   assert.strictEqual(isPlainObject(0), false)
   assert.strictEqual(isPlainObject(true), false)
   assert.strictEqual(isPlainObject(Symbol("x")), false)
+})
+
+test("isPlainObject: objects without a prototype are plain", () => {
+  assert.strictEqual(isPlainObject(Object.create(null)), true)
+  assert.strictEqual(isPlainObject(JSON.parse('{"a":1}')), true)
+})
+
+test("isPlainObject: built-ins and class instances are not plain", () => {
+  class Point {}
+  for (const value of [new Date(), new Map(), new Set(), /a/u, new Point(), [], () => {}]) {
+    assert.strictEqual(isPlainObject(value), false)
+  }
+})
+
+test("isPlainObject: arguments is not a plain object", () => {
+  function args(..._values: unknown[]) {
+    // biome-ignore lint/complexity/noArguments: the arguments object is the point
+    return arguments
+  }
+  assert.strictEqual(isPlainObject(args(1, 2)), false)
+})
+
+test("isPlainObject: a literal with Symbol.toStringTag is plain", () => {
+  assert.strictEqual(isPlainObject({ [Symbol.toStringTag]: "Config", a: 1 }), true)
+})
+
+test("isPlainObject: runs no getter of the object", () => {
+  const object = {
+    get [Symbol.toStringTag](): string {
+      throw new Error("read")
+    },
+  }
+  assert.strictEqual(isPlainObject(object), true)
+  assert.strictEqual(isPlainObject({ [Symbol.toStringTag]: "Arguments", a: 1 }), true)
+  assert.strictEqual(isPlainObject({ callee: 1 }), true)
 })
