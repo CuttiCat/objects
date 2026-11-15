@@ -1,7 +1,12 @@
-import type { FullyUndefinable, IsOptional, IsPlainObject, Simplify } from "@cutticat/types"
+import type {
+  FullyUndefinable,
+  IsOptional,
+  IsPlainObject,
+  NotIterable,
+  Simplify,
+} from "@cutticat/types"
 import { isPlainObject } from "@/checks/plain.js"
 import { defineValue, ownKeys, readValue } from "@/internal/own.js"
-import type { NotIterable } from "@/internal/types.js"
 
 /** How {@link deepMerge} treats two arrays under the same key. */
 export type ArrayDeepMergePolicy = "replace" | "merge"

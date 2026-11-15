@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@cutticat/types':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.4.16
@@ -106,8 +106,8 @@ packages:
     resolution: {integrity: sha512-rYioEkt6DA6smEmSS0Xf042/H6TxAs3DcW6OY3wW5BnNXBKbkcVxKA4UJKkf2XBWvfynBqUhi/4o8VSAJzd75g==}
     engines: {node: '>=22.0.0'}
 
-  '@cutticat/types@2.0.0':
-    resolution: {integrity: sha512-qvuX3GTe/36mfnZHvANuyGrzybH7Z+oLNJ8aaZfTUdd2RFhlMefH6xXe7jLuBibw2XJoEGL1FMyC5uxVFcLFrQ==}
+  '@cutticat/types@2.1.0':
+    resolution: {integrity: sha512-JEW9ZLVzUbJP/wovcRMOfRlJ393mDNo2TuFYyPWdRrTA+CN3eu1ioCw8Ern5DJ5arfUieOxj2mRbFjP6NJsH9g==}
     engines: {node: '>=22.18.0'}
 
   '@emnapi/core@1.10.0':
@@ -1009,7 +1009,7 @@ snapshots:
 
   '@cutticat/types@1.8.0': {}
 
-  '@cutticat/types@2.0.0': {}
+  '@cutticat/types@2.1.0': {}
 
   '@emnapi/core@1.10.0':
     dependencies:

@@ -1,6 +1,12 @@
-import type { IsLiteralKey, KeyToOwn, Simplify } from "@cutticat/types"
+import type {
+  IsLiteralKey,
+  KeysOfUnion,
+  KeyToOwn,
+  NotIterable,
+  Simplify,
+  ValuesOfUnion,
+} from "@cutticat/types"
 import { defineValue, ownKeys, readValue } from "@/internal/own.js"
-import type { AnyKey, AnyValue, NotIterable } from "@/internal/types.js"
 
 /**
  * An object built from computed keys: a `Record` for keys that are not literals, and a partial one
@@ -30,12 +36,15 @@ export type MappedRecord<K extends PropertyKey, V> =
  */
 export function mapEntries<T extends object, K extends PropertyKey, V>(
   object: T & NotIterable,
-  callback: (key: AnyKey<T>, value: AnyValue<T>) => readonly [K, V]
+  callback: (key: KeyToOwn<KeysOfUnion<T>>, value: ValuesOfUnion<T>) => readonly [K, V]
 ): MappedRecord<K, V> {
   const result = {}
 
   for (const key of ownKeys(object)) {
-    const [newKey, newValue] = callback(key as AnyKey<T>, readValue(object, key) as AnyValue<T>)
+    const [newKey, newValue] = callback(
+      key as KeyToOwn<KeysOfUnion<T>>,
+      readValue(object, key) as ValuesOfUnion<T>
+    )
     defineValue(result, newKey, newValue)
   }
 
@@ -59,8 +68,8 @@ export function mapEntries<T extends object, K extends PropertyKey, V>(
  */
 export function mapKeys<T extends object, K extends PropertyKey>(
   object: T & NotIterable,
-  callback: (key: AnyKey<T>, value: AnyValue<T>) => K
-): MappedRecord<K, AnyValue<T>> {
+  callback: (key: KeyToOwn<KeysOfUnion<T>>, value: ValuesOfUnion<T>) => K
+): MappedRecord<K, ValuesOfUnion<T>> {
   return mapEntries(object, (key, value) => [callback(key, value), value])
 }
 
@@ -81,7 +90,7 @@ export function mapKeys<T extends object, K extends PropertyKey>(
  */
 export function mapValues<T extends object, V>(
   object: T & NotIterable,
-  callback: (value: AnyValue<T>, key: AnyKey<T>) => V
+  callback: (value: ValuesOfUnion<T>, key: KeyToOwn<KeysOfUnion<T>>) => V
 ): { -readonly [K in keyof T]: V } {
   return mapEntries(object, (key, value) => [key, callback(value, key)]) as {
     -readonly [K in keyof T]: V
@@ -94,7 +103,7 @@ export function mapValues<T extends object, V>(
  *
  * @typeParam T - Object type.
  */
-export type StringKey<T> = Extract<AnyKey<T>, string>
+export type StringKey<T> = Extract<KeyToOwn<KeysOfUnion<T>>, string>
 
 /**
  * `Object.keys` with the keys of the type. The type may not list every key an object has at

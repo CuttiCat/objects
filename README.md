@@ -25,7 +25,8 @@ prototype, is entered; `Date`, `Map`, class instances, and other objects are tak
 Keys are own enumerable ones, symbols included, except for `keys` and `entries`, which mirror
 `Object.keys` and `Object.entries`. A key such as `"__proto__"` from parsed JSON becomes a plain
 property and never replaces a prototype. The functions over keys and values do not take arrays,
-`Map`, or `Set`: these have methods of their own, and the result would be a plain object.
+`Map`, or `Set`: these have methods of their own, and the result would be a plain object. The
+constraint is `NotIterable` from `@cutticat/types`, for wrappers with the same signature.
 
 ## Installation
 

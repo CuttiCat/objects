@@ -1,7 +1,14 @@
-import type { DeepOmitValues, OmitValues } from "@cutticat/types"
+import type {
+  DeepOmitValues,
+  DistributiveOmit,
+  KeysOfUnion,
+  KeyToOwn,
+  NotIterable,
+  OmitValues,
+  ValuesOfUnion,
+} from "@cutticat/types"
 import { isPlainObject } from "@/checks/plain.js"
 import { defineValue, isOwnEnumerable, ownKeys, readValue, toOwnKey } from "@/internal/own.js"
-import type { AnyKey, AnyValue, NotIterable } from "@/internal/types.js"
 
 /**
  * Selects the given keys of an object. A key the object does not have as an own enumerable
@@ -48,9 +55,9 @@ export function pick<T extends object, K extends keyof T>(
 export function omit<T extends object, K extends keyof T>(
   object: T & NotIterable,
   keys: readonly K[]
-): OmitEach<T, K> {
+): DistributiveOmit<T, K> {
   const dropped = new Set(keys.map(toOwnKey))
-  return pickBy(object, key => !dropped.has(key)) as unknown as OmitEach<T, K>
+  return pickBy(object, key => !dropped.has(key)) as unknown as DistributiveOmit<T, K>
 }
 
 /**
@@ -68,13 +75,15 @@ export function omit<T extends object, K extends keyof T>(
  */
 export function pickBy<T extends object>(
   object: T & NotIterable,
-  predicate: (key: AnyKey<T>, value: AnyValue<T>) => boolean
+  predicate: (key: KeyToOwn<KeysOfUnion<T>>, value: ValuesOfUnion<T>) => boolean
 ): Partial<T> {
   const result = {}
 
   for (const key of ownKeys(object)) {
     const value = readValue(object, key)
-    if (predicate(key as AnyKey<T>, value as AnyValue<T>)) defineValue(result, key, value)
+    if (predicate(key as KeyToOwn<KeysOfUnion<T>>, value as ValuesOfUnion<T>)) {
+      defineValue(result, key, value)
+    }
   }
 
   return result as Partial<T>
@@ -95,7 +104,7 @@ export function pickBy<T extends object>(
  */
 export function omitBy<T extends object>(
   object: T & NotIterable,
-  predicate: (key: AnyKey<T>, value: AnyValue<T>) => boolean
+  predicate: (key: KeyToOwn<KeysOfUnion<T>>, value: ValuesOfUnion<T>) => boolean
 ): Partial<T> {
   return pickBy(object, (key, value) => !predicate(key, value))
 }
@@ -170,9 +179,6 @@ export function deepCompact<T extends object>(value: T): DeepOmitValues<T, null 
 export function deepOmitUndefined<T extends object>(value: T): DeepOmitValues<T, undefined> {
   return deepFilterValues(value, isUndefined) as DeepOmitValues<T, undefined>
 }
-
-/** `Omit` over each member of a union, as each member has keys of its own. */
-type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 // Filtering
 

@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "CuttiCat library with miscellaneous utilities for working with objects",
   "author": "Maksim Victorovich Fomin",
   "repository": {
@@ -40,7 +40,7 @@
     "postpack": "git checkout -- README.md"
   },
   "dependencies": {
-    "@cutticat/types": "^2.0.0"
+    "@cutticat/types": "^2.1.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",

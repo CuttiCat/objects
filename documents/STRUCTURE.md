@@ -46,8 +46,6 @@ artifacts in `dist/`.
   - `internal/own.ts` — `ownKeys`, `isOwnEnumerable`, `toOwnKey`, `defineValue`, `readValue`: the
     key and write rules every function shares (own enumerable keys with symbols; `"__proto__"` as
     a plain property)
-  - `internal/types.ts` — `NotIterable`, which keeps arrays, `Map`, and `Set` out of the
-    functions over keys and values
   - `checks/` — `plain.ts` (`isPlainObject`), `empty.ts` (`isEmpty`)
   - `functional/`
     - `selection.ts` — `pick`, `omit`, `pickBy`, `omitBy`, `compact`, `omitUndefined`, and their
