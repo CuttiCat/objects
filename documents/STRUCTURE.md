@@ -67,7 +67,8 @@ Tests mirror `lib/`, `internal/` included. Each test file checks runtime behavio
 - **tsconfig.build.json** — extends tsconfig, `lib/` only for builds, with `isolatedDeclarations`
 - **tsdown.config.ts** — builds from `lib/index.ts` to `dist/`, ESM + d.ts
 - **biome.json** — formatting and linting (Markdown formatter off)
-- **pnpm-workspace.yaml** — pnpm dependency permissions; tsdown agent skills are denied
+- **pnpm-workspace.yaml** — pnpm dependency permissions; tsdown agent skills are denied;
+  `@cutticat/*` skips the one-day `minimumReleaseAge` delay, since our own CI publishes it
 - **.markdownlint.json** — Markdown line length **100** (MD013); see
   [STYLE_GUIDE.md](STYLE_GUIDE.md#markdown)
 - **.vscode/settings.json** — shared VS Code settings
