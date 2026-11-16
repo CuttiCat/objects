@@ -151,7 +151,7 @@ export function deepEqual(
     const keysB = ownKeys(b)
 
     if (missingKeyAsUndefined) {
-      return [...new Set([...keysA, ...keysB])].every(key =>
+      return [...new Set(keysA).union(new Set(keysB))].every(key =>
         equal(ownValue(a, key), ownValue(b, key))
       )
     }
@@ -181,7 +181,7 @@ export function deepEqual(
     if (a.size !== b.size) return false
 
     // The elements of `b` not in `a` as they are; each matches at most one element of `a`
-    const unmatched = [...b].filter(item => !a.has(item))
+    const unmatched = [...b.difference(a)]
 
     for (const item of a) {
       if (b.has(item)) continue
