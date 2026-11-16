@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { deepEqual } from "@/functional/equal.js"
+import { deepEqual } from "#/functional/equal.ts"
 
 test("deepEqual: primitives and Object.is edge cases", () => {
   assert.strictEqual(deepEqual(1, 1), true)
@@ -76,7 +76,11 @@ test("deepEqual: objects without a prototype are plain", () => {
 
 test("deepEqual: class instances are compared by reference", () => {
   class Point {
-    constructor(readonly x: number) {}
+    readonly x: number
+
+    constructor(x: number) {
+      this.x = x
+    }
   }
   assert.strictEqual(deepEqual(new Point(1), new Point(1)), false)
 })

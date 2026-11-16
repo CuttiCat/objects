@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert"
 import type { AssertEqual } from "@cutticat/types"
-import { deepFreeze } from "@/functional/freeze.js"
+import { deepFreeze } from "#/functional/freeze.ts"
 
 test("deepFreeze: freezes every level of plain objects and arrays", () => {
   const value = deepFreeze({ a: { b: [1, { c: 2 }] } })

@@ -5,8 +5,8 @@ import type {
   NotIterable,
   Simplify,
 } from "@cutticat/types"
-import { isPlainObject } from "@/checks/plain.js"
-import { defineValue, ownKeys, readValue } from "@/internal/own.js"
+import { isPlainObject } from "#/checks/plain.ts"
+import { defineValue, ownKeys, readValue } from "#/internal/own.ts"
 
 /** How {@link deepMerge} treats two arrays under the same key. */
 export type ArrayDeepMergePolicy = "replace" | "merge"

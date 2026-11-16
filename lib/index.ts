@@ -4,5 +4,5 @@
  * @packageDocumentation
  */
 
-export * from "./checks/index.js"
-export * from "./functional/index.js"
+export * from "./checks/index.ts"
+export * from "./functional/index.ts"

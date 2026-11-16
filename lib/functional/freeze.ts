@@ -1,5 +1,5 @@
 import type { DeepReadonly } from "@cutticat/types"
-import { isPlainObject } from "@/checks/plain.js"
+import { isPlainObject } from "#/checks/plain.ts"
 
 /**
  * Freezes a value in place, every level of plain objects and arrays included: the runtime

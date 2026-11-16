@@ -6,7 +6,7 @@ import type {
   Simplify,
   ValuesOfUnion,
 } from "@cutticat/types"
-import { defineValue, ownKeys, readValue } from "@/internal/own.js"
+import { defineValue, ownKeys, readValue } from "#/internal/own.ts"
 
 /**
  * An object built from computed keys: a `Record` for keys that are not literals, and a partial one

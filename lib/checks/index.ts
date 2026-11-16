@@ -1,2 +1,2 @@
-export * from "./empty.js"
-export * from "./plain.js"
+export * from "./empty.ts"
+export * from "./plain.ts"

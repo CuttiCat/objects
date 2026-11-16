@@ -9,7 +9,7 @@ import {
   mapEntries,
   mapKeys,
   mapValues,
-} from "@/functional/mapping.js"
+} from "#/functional/mapping.ts"
 
 test("mapKeys: should transform keys", () => {
   const result = mapKeys({ foo: 1, bar: 2 }, k => k.toUpperCase())

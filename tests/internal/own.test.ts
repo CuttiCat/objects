@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { defineValue, isOwnEnumerable, ownKeys, readValue, toOwnKey } from "@/internal/own.js"
+import { defineValue, isOwnEnumerable, ownKeys, readValue, toOwnKey } from "#/internal/own.ts"
 
 test("ownKeys: own enumerable string and symbol keys", () => {
   const tag = Symbol("tag")

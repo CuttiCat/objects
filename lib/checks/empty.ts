@@ -1,6 +1,6 @@
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
-import { isPlainObject } from "@/checks/plain.js"
-import { ownKeys, readValue } from "@/internal/own.js"
+import { isPlainObject } from "#/checks/plain.ts"
+import { ownKeys, readValue } from "#/internal/own.ts"
 
 /** Options for {@link isEmpty}. */
 export type IsEmptyOptions = FullyUndefinable<{

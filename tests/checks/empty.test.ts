@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { isEmpty } from "@/checks/empty.js"
+import { isEmpty } from "#/checks/empty.ts"
 
 test("isEmpty: should return true for empty primitives", () => {
   assert.strictEqual(isEmpty(""), true)

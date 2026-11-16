@@ -10,7 +10,7 @@ import {
   omitUndefined,
   pick,
   pickBy,
-} from "@/functional/selection.js"
+} from "#/functional/selection.ts"
 
 test("pick: should select specified keys", () => {
   const result = pick({ a: 1, b: 2, c: 3 }, ["a", "c"])

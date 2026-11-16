@@ -7,8 +7,8 @@ import type {
   OmitValues,
   ValuesOfUnion,
 } from "@cutticat/types"
-import { isPlainObject } from "@/checks/plain.js"
-import { defineValue, isOwnEnumerable, ownKeys, readValue, toOwnKey } from "@/internal/own.js"
+import { isPlainObject } from "#/checks/plain.ts"
+import { defineValue, isOwnEnumerable, ownKeys, readValue, toOwnKey } from "#/internal/own.ts"
 
 /**
  * Selects the given keys of an object. A key the object does not have as an own enumerable

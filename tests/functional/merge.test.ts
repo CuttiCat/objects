@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert"
 import type { AssertEqual } from "@cutticat/types"
-import { type DeepMerged, deepMerge } from "@/functional/merge.js"
+import { type DeepMerged, deepMerge } from "#/functional/merge.ts"
 
 test("deepMerge: merges shallow objects", () => {
   const result = deepMerge([
@@ -103,7 +103,11 @@ test("deepMerge: arrayMergePolicy key in data is not treated as options", () => 
 
 test("deepMerge: built-ins and class instances are taken as they are", () => {
   class Point {
-    constructor(readonly x: number) {}
+    readonly x: number
+
+    constructor(x: number) {
+      this.x = x
+    }
   }
   const at = new Date(0)
   const tags = new Set(["a"])

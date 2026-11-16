@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { isPlainObject } from "@/checks/plain.js"
+import { isPlainObject } from "#/checks/plain.ts"
 
 test("isPlainObject: should return true for plain objects", () => {
   assert.strictEqual(isPlainObject({}), true)
