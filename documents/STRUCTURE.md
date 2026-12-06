@@ -30,6 +30,7 @@ artifacts in `dist/`.
   - `.markdownlint.json`
   - `gitflic-ci.yaml`
   - `.editorconfig`
+  - `.husky/` — git hooks (`pre-commit`, `pre-push`), installed by `pnpm install`
   - `.vscode/`
     - `settings.json` — shared editor settings
     - `extensions.json` — recommended VS Code extensions
