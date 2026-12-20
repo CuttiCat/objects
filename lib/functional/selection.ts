@@ -7,7 +7,7 @@ import type {
   OmitValues,
   ValuesOfUnion,
 } from "@cutticat/types"
-import { isPlainObject } from "#/checks/plain.ts"
+import { isPlainObject } from "#/checks/objects.ts"
 import { defineValue, isOwnEnumerable, ownKeys, readValue, toOwnKey } from "#/internal/own.ts"
 
 /**

@@ -1,6 +1,26 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { isPlainObject } from "#/checks/plain.ts"
+import { isObject, isPlainObject } from "#/checks/objects.ts"
+
+test("isObject accepts plain objects, arrays, built-ins, and class instances", () => {
+  class Point {}
+  for (const value of [{}, Object.create(null), [], new Date(), new Map(), /a/u, new Point()]) {
+    assert.strictEqual(isObject(value), true)
+  }
+})
+
+test("isObject rejects null, primitives, and functions", () => {
+  for (const value of [null, undefined, "", "a", 0, 1n, true, Symbol("x"), () => {}, class {}]) {
+    assert.strictEqual(isObject(value), false)
+  }
+})
+
+test("isObject narrows the type so that any key can be read", () => {
+  const value: unknown = { id: 1 }
+  assert.ok(isObject(value))
+  const id: unknown = value.id
+  assert.strictEqual(id, 1)
+})
 
 test("isPlainObject: should return true for plain objects", () => {
   assert.strictEqual(isPlainObject({}), true)

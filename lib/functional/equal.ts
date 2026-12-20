@@ -1,5 +1,5 @@
 import type { FullyUndefinable } from "@cutticat/types"
-import { isPlainObject } from "#/checks/plain.ts"
+import { isPlainObject } from "#/checks/objects.ts"
 import { isOwnEnumerable, ownKeys, readValue } from "#/internal/own.ts"
 
 /** Options for {@link deepEqual}. */

@@ -14,8 +14,8 @@ Object utility library.
 
 ## Overview
 
-Object utilities with precise types: checks (`isPlainObject`, `isEmpty`), selection (`pick`,
-`omit`, `compact`), mapping (`mapKeys`, `mapValues`, typed `keys` and `entries`), merging
+Object utilities with precise types: checks (`isObject`, `isPlainObject`, `isEmpty`), selection
+(`pick`, `omit`, `compact`), mapping (`mapKeys`, `mapValues`, typed `keys` and `entries`), merging
 (`deepMerge`), comparison (`deepEqual`), and freezing (`deepFreeze`). Result types come from
 `@cutticat/types`: `compact` returns `OmitValues`, `deepMerge` the merged shape of its arguments,
 `deepFreeze` a `DeepReadonly`.
@@ -57,6 +57,8 @@ isEmpty({ a: [], b: { c: null } }) // true
 
 ### Checks
 
+- `isObject(value)` — any object, arrays, dates, and class instances included, but not `null` or a
+  function
 - `isPlainObject(value)` — an object with the `Object` or a `null` prototype, other than
   `arguments`
 - `isEmpty(value, options?)` — `undefined`, `null`, `""`, or an array, typed array, plain object,

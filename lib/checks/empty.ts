@@ -1,5 +1,5 @@
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
-import { isPlainObject } from "#/checks/plain.ts"
+import { isPlainObject } from "#/checks/objects.ts"
 import { ownKeys, readValue } from "#/internal/own.ts"
 
 /** Options for {@link isEmpty}. */
