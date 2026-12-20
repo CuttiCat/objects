@@ -4,7 +4,7 @@
     "access": "public"
   },
   "version": "4.3.0",
-  "description": "CuttiCat library with miscellaneous utilities for working with objects",
+  "description": "Precisely typed object utilities: pick, omit, map, deep merge, compare, freeze",
   "author": "Maksim Victorovich Fomin",
   "repository": {
     "type": "git",

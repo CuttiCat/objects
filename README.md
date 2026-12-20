@@ -1,6 +1,6 @@
 # @cutticat/objects
 
-Object utility library.
+Precisely typed object utilities: pick, omit, map, deep merge, compare and freeze.
 
 ## Contents
 
