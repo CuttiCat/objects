@@ -1,5 +1,5 @@
+import assert from "node:assert/strict"
 import { test } from "node:test"
-import assert from "node:assert"
 import { deepEqual } from "#/functional/equal.ts"
 
 test("deepEqual: primitives and Object.is edge cases", () => {

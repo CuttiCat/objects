@@ -1,5 +1,5 @@
+import assert from "node:assert/strict"
 import { test } from "node:test"
-import assert from "node:assert"
 import { isObject, isPlainObject } from "#/checks/objects.ts"
 
 test("isObject accepts plain objects, arrays, built-ins, and class instances", () => {
